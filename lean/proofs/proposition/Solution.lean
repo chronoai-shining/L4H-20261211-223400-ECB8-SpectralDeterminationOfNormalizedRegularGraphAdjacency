@@ -51,9 +51,9 @@ private theorem ordinary_determination (H : Matrix V V ℝ) (hsymm : H.IsSymm)
     (trace_natural 3 hc').symm.trans (by decide +kernel)
   have h₄ : walkFour c = 36 :=
     (trace_natural 4 hc').symm.trans (by decide +kernel)
-  obtain ⟨j, hj⟩ := CycleEnumeration.covers c ⟨by
-    rw [walkTwo_eq] at h₂
-    omega, h₃, h₄⟩
+  obtain ⟨j, hj⟩ := CycleEnumeration.covers c ⟨fun i => by
+    rw [CycleDegrees.deg_two c h₂ h₄ i]
+    decide, h₃⟩
   obtain ⟨hinj, hentries⟩ := certificate_correct j
   let σ : Equiv.Perm V := Equiv.ofBijective _ ⟨hinj, Finite.surjective_of_injective hinj⟩
   have hcj : BitVec.ofNat 15 (certificateTable j).1 = c := by

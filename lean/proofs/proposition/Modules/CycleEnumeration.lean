@@ -1,7 +1,7 @@
-import CycleCertificate
+import CycleDegrees
 import Mathlib.Tactic.FinCases
 
-open CycleCertificate
+open CycleCertificate CycleDegrees
 namespace CycleEnumeration
 
 private def block (q : Fin 128) : Prop :=

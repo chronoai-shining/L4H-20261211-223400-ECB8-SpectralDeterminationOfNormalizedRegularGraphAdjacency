@@ -130,30 +130,11 @@ theorem certificate_correct (j : Fin 60) :
   intro i k h
   exact hinj j i k h
 
-def passes (c : BitVec 15) : Prop :=
-  (∑ j : Fin 15, (c.getLsbD j.val).toNat) = 6 ∧ walkThree c = 0 ∧ walkFour c = 36
-
 def recorded (c : BitVec 15) : Prop :=
   ∃ j : Fin 60, (certificateTable j).1 = c.toNat
-
-instance (c : BitVec 15) : Decidable (passes c) := by
-  unfold passes
-  infer_instance
 
 instance (c : BitVec 15) : Decidable (recorded c) := by
   unfold recorded
   infer_instance
-
-theorem first_batch : ∀ i : Fin 256,
-    passes (BitVec.ofNat 15 i.val) → recorded (BitVec.ofNat 15 i.val) := by
-  decide +kernel
-
-theorem walkTwo_eq (c : BitVec 15) :
-    walkTwo c = 2 * (∑ j : Fin 15, (c.getLsbD j.val).toNat) := by
-  have bit_sq (b : Bool) : b.toNat * b.toNat = b.toNat := by
-    cases b <;> rfl
-  simp [walkTwo, pow_two, Matrix.trace, Matrix.mul_apply, adjacency, index,
-    Fin.sum_univ_succ, bit_sq]
-  omega
 
 end CycleCertificate

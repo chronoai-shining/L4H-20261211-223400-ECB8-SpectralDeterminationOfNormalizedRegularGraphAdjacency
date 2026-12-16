@@ -2,11 +2,52 @@ import CycleDegrees
 import Mathlib.Tactic.FinCases
 
 open CycleCertificate CycleDegrees
+
 namespace CycleEnumeration
 
-private def block (q : Fin 128) : Prop :=
-  ∀ i : Fin 256, passes (BitVec.ofNat 15 (q.val * 256 + i.val)) →
-    recorded (BitVec.ofNat 15 (q.val * 256 + i.val))
+private def lowerMasks : Fin 52 → ℕ :=
+  ![35, 37, 41, 49, 67, 69, 73, 81, 102, 106,
+    108, 114, 116, 120, 131, 133, 137, 145, 166, 170,
+    172, 178, 180, 184, 198, 202, 204, 210, 212, 216,
+    259, 261, 265, 273, 294, 298, 300, 306, 308, 312,
+    326, 330, 332, 338, 340, 344, 390, 394, 396, 402,
+    404, 408]
+
+private theorem lower_bit (c : BitVec 15) (i : ℕ) (hi : i < 9) :
+    (BitVec.ofNat 15 (c.toNat % 512)).getLsbD i = c.getLsbD i := by
+  have hc : BitVec.ofNat 15 c.toNat = c := by simp
+  conv_rhs => rw [← hc]
+  rw [BitVec.getLsbD_ofNat, BitVec.getLsbD_ofNat]
+  change (decide (i < 15) && (c.toNat % 2 ^ 9).testBit i) =
+    (decide (i < 15) && c.toNat.testBit i)
+  rw [Nat.testBit_mod_two_pow]
+  simp [hi]
+
+private theorem low_degree (c : BitVec 15) (i : V) (hi : i.val < 2) :
+    degree (BitVec.ofNat 15 (c.toNat % 512)) i = degree c i := by
+  unfold degree
+  apply Finset.sum_congr rfl
+  intro j _
+  by_cases eq : i = j
+  · simp [adjacency, eq]
+  · simp only [adjacency, ite_eq_right eq]
+    rw [lower_bit]
+    have bound : ∀ i j : V, i.val < 2 → (index i j).val < 9 := by decide +kernel
+    exact bound i j hi
+
+private def rowCheck (m : Fin 512) : Prop :=
+  Nat.beq (degree (BitVec.ofNat 15 m.val) 0) 2 = true ∧
+  Nat.beq (degree (BitVec.ofNat 15 m.val) 1) 2 = true
+
+private theorem recorded_lower :
+    ∀ m : Fin 512, rowCheck m → ∃ j : Fin 52, lowerMasks j = m.val := by
+  unfold rowCheck
+  decide +kernel
+
+private def block (j : Fin 52) : Prop :=
+  ∀ high : Fin 64,
+    passes (BitVec.ofNat 15 (high.val * 512 + lowerMasks j)) →
+    recorded (BitVec.ofNat 15 (high.val * 512 + lowerMasks j))
 
 private theorem block0 : block 0 := by unfold block; decide +kernel
 private theorem block1 : block 1 := by unfold block; decide +kernel
@@ -60,85 +101,9 @@ private theorem block48 : block 48 := by unfold block; decide +kernel
 private theorem block49 : block 49 := by unfold block; decide +kernel
 private theorem block50 : block 50 := by unfold block; decide +kernel
 private theorem block51 : block 51 := by unfold block; decide +kernel
-private theorem block52 : block 52 := by unfold block; decide +kernel
-private theorem block53 : block 53 := by unfold block; decide +kernel
-private theorem block54 : block 54 := by unfold block; decide +kernel
-private theorem block55 : block 55 := by unfold block; decide +kernel
-private theorem block56 : block 56 := by unfold block; decide +kernel
-private theorem block57 : block 57 := by unfold block; decide +kernel
-private theorem block58 : block 58 := by unfold block; decide +kernel
-private theorem block59 : block 59 := by unfold block; decide +kernel
-private theorem block60 : block 60 := by unfold block; decide +kernel
-private theorem block61 : block 61 := by unfold block; decide +kernel
-private theorem block62 : block 62 := by unfold block; decide +kernel
-private theorem block63 : block 63 := by unfold block; decide +kernel
-private theorem block64 : block 64 := by unfold block; decide +kernel
-private theorem block65 : block 65 := by unfold block; decide +kernel
-private theorem block66 : block 66 := by unfold block; decide +kernel
-private theorem block67 : block 67 := by unfold block; decide +kernel
-private theorem block68 : block 68 := by unfold block; decide +kernel
-private theorem block69 : block 69 := by unfold block; decide +kernel
-private theorem block70 : block 70 := by unfold block; decide +kernel
-private theorem block71 : block 71 := by unfold block; decide +kernel
-private theorem block72 : block 72 := by unfold block; decide +kernel
-private theorem block73 : block 73 := by unfold block; decide +kernel
-private theorem block74 : block 74 := by unfold block; decide +kernel
-private theorem block75 : block 75 := by unfold block; decide +kernel
-private theorem block76 : block 76 := by unfold block; decide +kernel
-private theorem block77 : block 77 := by unfold block; decide +kernel
-private theorem block78 : block 78 := by unfold block; decide +kernel
-private theorem block79 : block 79 := by unfold block; decide +kernel
-private theorem block80 : block 80 := by unfold block; decide +kernel
-private theorem block81 : block 81 := by unfold block; decide +kernel
-private theorem block82 : block 82 := by unfold block; decide +kernel
-private theorem block83 : block 83 := by unfold block; decide +kernel
-private theorem block84 : block 84 := by unfold block; decide +kernel
-private theorem block85 : block 85 := by unfold block; decide +kernel
-private theorem block86 : block 86 := by unfold block; decide +kernel
-private theorem block87 : block 87 := by unfold block; decide +kernel
-private theorem block88 : block 88 := by unfold block; decide +kernel
-private theorem block89 : block 89 := by unfold block; decide +kernel
-private theorem block90 : block 90 := by unfold block; decide +kernel
-private theorem block91 : block 91 := by unfold block; decide +kernel
-private theorem block92 : block 92 := by unfold block; decide +kernel
-private theorem block93 : block 93 := by unfold block; decide +kernel
-private theorem block94 : block 94 := by unfold block; decide +kernel
-private theorem block95 : block 95 := by unfold block; decide +kernel
-private theorem block96 : block 96 := by unfold block; decide +kernel
-private theorem block97 : block 97 := by unfold block; decide +kernel
-private theorem block98 : block 98 := by unfold block; decide +kernel
-private theorem block99 : block 99 := by unfold block; decide +kernel
-private theorem block100 : block 100 := by unfold block; decide +kernel
-private theorem block101 : block 101 := by unfold block; decide +kernel
-private theorem block102 : block 102 := by unfold block; decide +kernel
-private theorem block103 : block 103 := by unfold block; decide +kernel
-private theorem block104 : block 104 := by unfold block; decide +kernel
-private theorem block105 : block 105 := by unfold block; decide +kernel
-private theorem block106 : block 106 := by unfold block; decide +kernel
-private theorem block107 : block 107 := by unfold block; decide +kernel
-private theorem block108 : block 108 := by unfold block; decide +kernel
-private theorem block109 : block 109 := by unfold block; decide +kernel
-private theorem block110 : block 110 := by unfold block; decide +kernel
-private theorem block111 : block 111 := by unfold block; decide +kernel
-private theorem block112 : block 112 := by unfold block; decide +kernel
-private theorem block113 : block 113 := by unfold block; decide +kernel
-private theorem block114 : block 114 := by unfold block; decide +kernel
-private theorem block115 : block 115 := by unfold block; decide +kernel
-private theorem block116 : block 116 := by unfold block; decide +kernel
-private theorem block117 : block 117 := by unfold block; decide +kernel
-private theorem block118 : block 118 := by unfold block; decide +kernel
-private theorem block119 : block 119 := by unfold block; decide +kernel
-private theorem block120 : block 120 := by unfold block; decide +kernel
-private theorem block121 : block 121 := by unfold block; decide +kernel
-private theorem block122 : block 122 := by unfold block; decide +kernel
-private theorem block123 : block 123 := by unfold block; decide +kernel
-private theorem block124 : block 124 := by unfold block; decide +kernel
-private theorem block125 : block 125 := by unfold block; decide +kernel
-private theorem block126 : block 126 := by unfold block; decide +kernel
-private theorem block127 : block 127 := by unfold block; decide +kernel
 
-private theorem all_blocks (q : Fin 128) : block q := by
-  fin_cases q
+private theorem all_blocks (j : Fin 52) : block j := by
+  fin_cases j
   · exact block0
   · exact block1
   · exact block2
@@ -191,93 +156,23 @@ private theorem all_blocks (q : Fin 128) : block q := by
   · exact block49
   · exact block50
   · exact block51
-  · exact block52
-  · exact block53
-  · exact block54
-  · exact block55
-  · exact block56
-  · exact block57
-  · exact block58
-  · exact block59
-  · exact block60
-  · exact block61
-  · exact block62
-  · exact block63
-  · exact block64
-  · exact block65
-  · exact block66
-  · exact block67
-  · exact block68
-  · exact block69
-  · exact block70
-  · exact block71
-  · exact block72
-  · exact block73
-  · exact block74
-  · exact block75
-  · exact block76
-  · exact block77
-  · exact block78
-  · exact block79
-  · exact block80
-  · exact block81
-  · exact block82
-  · exact block83
-  · exact block84
-  · exact block85
-  · exact block86
-  · exact block87
-  · exact block88
-  · exact block89
-  · exact block90
-  · exact block91
-  · exact block92
-  · exact block93
-  · exact block94
-  · exact block95
-  · exact block96
-  · exact block97
-  · exact block98
-  · exact block99
-  · exact block100
-  · exact block101
-  · exact block102
-  · exact block103
-  · exact block104
-  · exact block105
-  · exact block106
-  · exact block107
-  · exact block108
-  · exact block109
-  · exact block110
-  · exact block111
-  · exact block112
-  · exact block113
-  · exact block114
-  · exact block115
-  · exact block116
-  · exact block117
-  · exact block118
-  · exact block119
-  · exact block120
-  · exact block121
-  · exact block122
-  · exact block123
-  · exact block124
-  · exact block125
-  · exact block126
-  · exact block127
 
 theorem covers (c : BitVec 15) (h : passes c) : recorded c := by
-  let q : Fin 128 := ⟨c.toNat / 256, by
+  let m : Fin 512 := ⟨c.toNat % 512, Nat.mod_lt _ (by decide)⟩
+  have rows : rowCheck m := by
+    change Nat.beq (degree (BitVec.ofNat 15 (c.toNat % 512)) 0) 2 = true ∧
+      Nat.beq (degree (BitVec.ofNat 15 (c.toNat % 512)) 1) 2 = true
+    rw [low_degree c 0 (by decide), low_degree c 1 (by decide)]
+    exact ⟨h.1 0, h.1 1⟩
+  obtain ⟨j, hj⟩ := recorded_lower m rows
+  let hi : Fin 64 := ⟨c.toNat / 512, by
     have hc := c.isLt
     change c.toNat < 32768 at hc
     omega⟩
-  let r : Fin 256 := ⟨c.toNat % 256, Nat.mod_lt _ (by decide)⟩
-  have eq : BitVec.ofNat 15 (q.val * 256 + r.val) = c := by
-    rw [show q.val * 256 + r.val = c.toNat by dsimp [q, r]; omega]
+  have eq : BitVec.ofNat 15 (hi.val * 512 + lowerMasks j) = c := by
+    rw [hj, show hi.val * 512 + m.val = c.toNat by dsimp [hi, m]; omega]
     simp
-  have cert := all_blocks q r
+  have cert := all_blocks j hi
   rw [eq] at cert
   exact cert h
 
